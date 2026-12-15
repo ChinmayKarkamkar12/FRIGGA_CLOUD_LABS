@@ -1,7 +1,7 @@
 import { HttpError, notFound } from '../utils/httpError.js';
 
 export function notFoundHandler(req, _res, next) {
-  next(notFound(`No route for ${req.method} ${req.path}`));
+  next(notFound(`No route for ${req.method} ${req.baseUrl}${req.path}`));
 }
 
 function toHttpError(err) {
