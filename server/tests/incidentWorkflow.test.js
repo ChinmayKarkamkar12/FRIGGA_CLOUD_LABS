@@ -34,9 +34,9 @@ describe('status changes', () => {
 
 it('allows edits until the incident is closed', () => {
   for (const status of ['open', 'investigating', 'resolved']) {
-    expect(() => assertCanEdit({ status })).not.toThrow();
+    expect(() => assertCanEdit({ status, timeline: [] })).not.toThrow();
   }
-  expect(() => assertCanEdit({ status: 'closed' })).toThrow(
+  expect(() => assertCanEdit({ status: 'closed', timeline: [] })).toThrow(
     expect.objectContaining({ status: 409 }),
   );
 });

@@ -13,7 +13,12 @@ export function EditIncidentPage() {
   const users = useApi('/users');
 
   async function handleSave(values) {
-    await api.patch(`/incidents/${id}`, values);
+    // Sends only what this person changed, so a form opened earlier cannot undo
+    // someone else's edit to another field.
+    const { incident } = details.data;
+    const saved = { ...incident, owner: incident.owner?.id ?? null };
+    const changes = Object.entries(values).filter(([field, value]) => value !== saved[field]);
+    if (changes.length > 0) await api.patch(`/incidents/${id}`, Object.fromEntries(changes));
     navigate(`/incidents/${id}`);
   }
 

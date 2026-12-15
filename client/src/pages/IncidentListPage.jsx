@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Severity, Status } from '../components/Badges.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
@@ -126,6 +127,16 @@ function Results({ data, filtered, onGo }) {
       </div>
     );
   }
+  if (data.incidents.length === 0) {
+    return (
+      <div className="panel">
+        <p>This page no longer has any incidents.</p>
+        <button type="button" className="button secondary" onClick={() => onGo(1)}>
+          Go to the first page
+        </button>
+      </div>
+    );
+  }
   return (
     <>
       <IncidentTable incidents={data.incidents} />
@@ -142,6 +153,16 @@ export function IncidentListPage() {
   const list = useApi(`/incidents${query ? `?${query}` : ''}`);
   const users = useApi('/users');
 
+  // Filtering and paging replace the button that was pressed. Moving focus to the
+  // heading keeps keyboard and screen-reader users from losing their place.
+  const heading = useRef(null);
+  const shownQuery = useRef(query);
+  useEffect(() => {
+    if (shownQuery.current === query) return;
+    shownQuery.current = query;
+    heading.current.focus();
+  }, [query]);
+
   function goToPage(page) {
     const next = new URLSearchParams(params);
     next.set('page', page);
@@ -151,7 +172,9 @@ export function IncidentListPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Incidents</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          Incidents
+        </h1>
         <Link className="button" to="/incidents/new">
           Report an incident
         </Link>

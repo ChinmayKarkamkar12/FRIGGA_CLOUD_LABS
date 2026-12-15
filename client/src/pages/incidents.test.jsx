@@ -68,6 +68,19 @@ describe('incident list', () => {
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('link', { name: 'Older' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    // The button that was pressed was replaced, so focus moves somewhere useful.
+    expect(screen.getByRole('heading', { name: 'Incidents' })).toHaveFocus();
+  });
+
+  it('offers the first page when the requested one no longer exists', async () => {
+    const user = userEvent.setup();
+    renderApp('/incidents?page=2', {
+      ...as(member),
+      'GET /incidents?page=2': page([], { total: 1, page: 2 }),
+      'GET /incidents?page=1': page([incident]),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Go to the first page' }));
+    expect(await screen.findByRole('link', { name: 'Checkout is down' })).toBeInTheDocument();
   });
 });
 
@@ -111,6 +124,36 @@ describe('reporting and editing', () => {
     expect(await screen.findByLabelText('Title')).toHaveValue('Checkout is down');
     expect(screen.getByLabelText('Owner')).toHaveValue('a1');
     expect(screen.getByLabelText('Severity')).toHaveValue('critical');
+  });
+});
+
+describe('saving an edit', () => {
+  const open = () =>
+    renderApp('/incidents/i1/edit', {
+      ...as(member),
+      'GET /incidents/i1': detail(),
+      'PATCH /incidents/i1': detail({ title: 'Checkout fails' }),
+    });
+  const patches = (calls) => calls.filter((call) => call.key === 'PATCH /incidents/i1');
+
+  it('sends only the fields that changed', async () => {
+    const user = userEvent.setup();
+    const { calls } = open();
+    const title = await screen.findByLabelText('Title');
+    await user.clear(title);
+    await user.type(title, 'Checkout fails');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('heading', { name: 'Timeline' })).toBeInTheDocument();
+    expect(patches(calls).map((call) => call.body)).toEqual([{ title: 'Checkout fails' }]);
+  });
+
+  it('sends nothing when nothing changed', async () => {
+    const user = userEvent.setup();
+    const { calls } = open();
+    await user.click(await screen.findByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('heading', { name: 'Timeline' })).toBeInTheDocument();
+    expect(patches(calls)).toEqual([]);
   });
 });
 

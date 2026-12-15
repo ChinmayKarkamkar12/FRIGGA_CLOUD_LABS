@@ -14,8 +14,9 @@ export const DEMO_MEMBER_EMAIL = 'member@example.com';
 async function findOrCreateUser({ name, email, role, password }) {
   const existing = await User.findOne({ email });
   if (existing) {
+    // Someone may have registered this address before the script first ran.
     if (existing.role !== role) {
-      console.warn(`${email} already exists as a ${existing.role}; it was left unchanged`);
+      throw new Error(`${email} already exists as a ${existing.role}, not as the demo ${role}`);
     }
     return existing;
   }

@@ -1,6 +1,9 @@
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Incident } from '../src/models/Incident.js';
+import { User } from '../src/models/User.js';
+import { updateIncident } from '../src/services/incidentService.js';
+import { MAX_TIMELINE_ENTRIES } from '../src/services/incidentWorkflow.js';
 import { buildApp, loginAs, useTestDatabase } from './helpers.js';
 
 useTestDatabase();
@@ -74,6 +77,12 @@ describe('reading', () => {
     expect((await member.agent.get(`/api/incidents/${id}`)).status).toBe(404);
   });
 
+  it('returns 400 for a malformed address', async () => {
+    const res = await member.agent.get('/api/incidents/%ZZ');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
+  });
+
   it('filters by severity, status and owner', async () => {
     await report({ title: 'A', severity: 'low' });
     const b = await report({ title: 'B', owner: member.user.id });
@@ -139,6 +148,35 @@ describe('editing', () => {
     const res = await member.agent.patch(`/api/incidents/${id}`).send(fields);
     expect(res.status).toBe(200);
     expect(res.body.incident.timeline).toHaveLength(1);
+  });
+
+  describe('while someone else is editing', () => {
+    // Runs the other person's change after the service has read the incident but
+    // before it saves, by using the moment it looks up the new owner.
+    async function editDuring(otherChange) {
+      const { id } = await report();
+      const findUser = User.findById.bind(User);
+      const spy = vi.spyOn(User, 'findById').mockImplementationOnce(async (userId) => {
+        await Incident.updateOne({ _id: id }, { $set: otherChange });
+        return findUser(userId);
+      });
+      const changes = { severity: 'high', owner: admin.user.id };
+      const result = await updateIncident(id, changes, member.user).catch((err) => err);
+      spy.mockRestore();
+      return { result, saved: await Incident.findById(id) };
+    }
+
+    it('keeps both changes when they are to different fields', async () => {
+      const { saved } = await editDuring({ title: 'Better title' });
+      expect(saved).toMatchObject({ title: 'Better title', severity: 'high' });
+    });
+
+    it('refuses to overwrite a field that just changed', async () => {
+      const { result, saved } = await editDuring({ severity: 'low' });
+      expect(result.status).toBe(409);
+      expect(saved.severity).toBe('low');
+      expect(saved.timeline).toHaveLength(1);
+    });
   });
 
   it('cannot skip the workflow', async () => {
@@ -218,6 +256,21 @@ describe('notes', () => {
       message: 'Rolling back',
       by: { name: 'Adil' },
     });
+  });
+
+  it('stops at the timeline limit without blocking the workflow', async () => {
+    const { id } = await report();
+    const entry = { type: 'note', message: 'x', by: member.user._id };
+    await Incident.updateOne(
+      { _id: id },
+      { $set: { timeline: Array(MAX_TIMELINE_ENTRIES).fill(entry) } },
+    );
+
+    const note = await member.agent.post(`/api/incidents/${id}/notes`).send({ message: 'More' });
+    const edit = await member.agent.patch(`/api/incidents/${id}`).send({ title: 'New' });
+    expect(note.status).toBe(409);
+    expect(edit.status).toBe(409);
+    expect((await move(member, id, 'investigating')).status).toBe(200);
   });
 
   it('refuses an empty note', async () => {

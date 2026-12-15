@@ -26,6 +26,14 @@ export function assertCanChangeStatus({ from, to, role, rootCause }) {
   }
 }
 
-export function assertCanEdit({ status }) {
+// MongoDB limits a document to 16 MB, so the embedded timeline needs a limit.
+// Status changes are exempt: a full timeline must never stop an incident closing.
+export const MAX_TIMELINE_ENTRIES = 500;
+
+/** Covers edits and notes. */
+export function assertCanEdit({ status, timeline }) {
   if (status === 'closed') throw conflict('A closed incident cannot be changed');
+  if (timeline.length >= MAX_TIMELINE_ENTRIES) {
+    throw conflict('This incident has reached its limit for notes and edits');
+  }
 }

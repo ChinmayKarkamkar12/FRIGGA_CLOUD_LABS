@@ -60,12 +60,13 @@ async function findOwner(id) {
 
 /**
  * Saves a change together with its timeline entry, but only if the incident
- * still has the status the rules were checked against. If someone else moved it
- * in the meantime nothing is written.
+ * still has the status the rules were checked against, and still has the
+ * `previous` values being replaced. If someone else changed any of those in the
+ * meantime nothing is written.
  */
-async function saveIfStatusUnchanged(incident, changes, entry) {
+async function saveIfUnchanged(incident, changes, entry, previous = {}) {
   const updated = await Incident.findOneAndUpdate(
-    { _id: incident._id, status: incident.status },
+    { ...previous, _id: incident._id, status: incident.status },
     { $set: changes, $push: { timeline: entry } },
     { returnDocument: 'after' },
   ).populate(PEOPLE_AND_TIMELINE);
@@ -116,34 +117,47 @@ export async function createIncident(fields, user) {
   return getIncident(incident._id);
 }
 
-/** Describes what really changed; null when the new values match the old ones. */
-function describeChanges(incident, changes, newOwner) {
-  const parts = [];
-  for (const field of ['title', 'service', 'severity']) {
-    if (changes[field] !== undefined && changes[field] !== incident[field]) {
-      parts.push(`${field} from "${incident[field]}" to "${changes[field]}"`);
-    }
+/** Keeps only the fields whose value is really different, with their old values. */
+function findChanges(incident, requested) {
+  const current = {
+    title: incident.title,
+    service: incident.service,
+    severity: incident.severity,
+    description: incident.description,
+    owner: incident.owner?.id ?? null,
+  };
+  const changes = {};
+  const previous = {};
+  for (const [field, value] of Object.entries(requested)) {
+    if (value === current[field]) continue;
+    changes[field] = value;
+    previous[field] = current[field];
   }
-  if (changes.description !== undefined && changes.description !== incident.description) {
-    parts.push('the description');
-  }
-  if (changes.owner !== undefined && (newOwner?.id ?? null) !== (incident.owner?.id ?? null)) {
-    parts.push(
-      `owner from ${incident.owner?.name ?? 'unassigned'} to ${newOwner?.name ?? 'unassigned'}`,
-    );
-  }
-  return parts.length > 0 ? `Changed ${parts.join(', ')}` : null;
+  return { changes, previous };
 }
 
-export async function updateIncident(id, changes, user) {
+function describeChanges(incident, changes, newOwner) {
+  const parts = Object.keys(changes).map((field) => {
+    if (field === 'description') return 'the description';
+    if (field === 'owner') {
+      const from = incident.owner?.name ?? 'unassigned';
+      return `owner from ${from} to ${newOwner?.name ?? 'unassigned'}`;
+    }
+    return `${field} from "${incident[field]}" to "${changes[field]}"`;
+  });
+  return `Changed ${parts.join(', ')}`;
+}
+
+export async function updateIncident(id, requested, user) {
   const incident = await findIncident(id);
   assertCanEdit(incident);
+
+  const { changes, previous } = findChanges(incident, requested);
+  if (Object.keys(changes).length === 0) return toDetail(incident);
+
   const newOwner = await findOwner(changes.owner);
-
   const message = describeChanges(incident, changes, newOwner);
-  if (!message) return toDetail(incident);
-
-  return saveIfStatusUnchanged(incident, changes, { type: 'edited', message, by: user._id });
+  return saveIfUnchanged(incident, changes, { type: 'edited', message, by: user._id }, previous);
 }
 
 export async function changeStatus(id, { status, rootCause }, user) {
@@ -154,7 +168,7 @@ export async function changeStatus(id, { status, rootCause }, user) {
   if (status === 'resolved') Object.assign(changes, { rootCause, resolvedAt: new Date() });
   if (status === 'closed') changes.closedAt = new Date();
 
-  return saveIfStatusUnchanged(incident, changes, {
+  return saveIfUnchanged(incident, changes, {
     type: 'status',
     message: `Moved from ${incident.status} to ${status}`,
     by: user._id,
@@ -164,7 +178,7 @@ export async function changeStatus(id, { status, rootCause }, user) {
 export async function addNote(id, message, user) {
   const incident = await findIncident(id);
   assertCanEdit(incident);
-  return saveIfStatusUnchanged(incident, {}, { type: 'note', message, by: user._id });
+  return saveIfUnchanged(incident, {},{ type: 'note', message, by: user._id });
 }
 
 export async function deleteIncident(id) {

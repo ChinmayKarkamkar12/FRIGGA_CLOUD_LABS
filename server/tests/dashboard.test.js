@@ -71,6 +71,15 @@ describe('sample data', () => {
     expect(await User.exists({ _id: user._id })).toBeTruthy();
   });
 
+  it('stops if someone else registered the admin address first', async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Someone', email: DEMO_ADMIN_EMAIL, password: PASSWORD })
+      .expect(201);
+    await expect(seed(passwords)).rejects.toThrow(/already exists as a member/);
+    expect(await Incident.countDocuments()).toBe(0);
+  });
+
   it('refuses missing passwords before writing anything', async () => {
     await expect(seed({})).rejects.toThrow(/SEED_ADMIN_PASSWORD/);
     expect(await User.countDocuments()).toBe(0);

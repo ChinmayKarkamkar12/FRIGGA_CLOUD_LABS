@@ -12,17 +12,18 @@ const emptyDashboard = reply(200, {
 describe('logging in', () => {
   it('sends a logged-out visitor to login, then on to the page they wanted', async () => {
     const user = userEvent.setup();
-    const { calls } = renderApp('/', {
+    const { calls } = renderApp('/incidents', {
       'GET /auth/me': loggedOut,
       'POST /auth/login': reply(200, { user: member }),
-      'GET /dashboard': emptyDashboard,
+      'GET /users': reply(200, { users: [] }),
+      'GET /incidents': reply(200, { incidents: [], total: 0, page: 1, pageCount: 1 }),
     });
 
     await user.type(await screen.findByLabelText('Email'), 'mina@example.com');
     await user.type(screen.getByLabelText('Password'), 'correct-horse');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Incidents' })).toBeInTheDocument();
     expect(calls.find((call) => call.key === 'POST /auth/login').body).toEqual({
       email: 'mina@example.com',
       password: 'correct-horse',

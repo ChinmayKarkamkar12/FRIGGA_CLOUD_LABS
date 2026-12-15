@@ -26,7 +26,7 @@ export function App() {
             <Route path="/incidents/new" element={<NewIncidentPage />} />
             <Route path="/incidents/:id" element={<IncidentDetailPage />} />
             <Route path="/incidents/:id/edit" element={<EditIncidentPage />} />
-            <Route path="*"element={<NotFoundPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
       </Routes>

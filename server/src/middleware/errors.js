@@ -12,6 +12,10 @@ function toHttpError(err) {
   if (err.type === 'entity.too.large') {
     return new HttpError(413, 'TOO_LARGE', 'The request body is too large');
   }
+  // Express marks other bad requests, such as a malformed address, with a 4xx status.
+  if (err.status >= 400 && err.status < 500) {
+    return new HttpError(err.status, 'BAD_REQUEST', 'The request could not be understood');
+  }
   return null;
 }
 
