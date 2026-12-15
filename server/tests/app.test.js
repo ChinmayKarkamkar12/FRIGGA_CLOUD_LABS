@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -27,6 +28,24 @@ describe('app', () => {
       .send('{"broken":');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_JSON');
+  });
+});
+
+describe('serving the built client', () => {
+  // Any folder with an index.html will do; this one is always in the repository.
+  const clientDir = fileURLToPath(new URL('../../client', import.meta.url));
+  const app = createApp({ jwtSecret: JWT_SECRET, clientDir });
+
+  it('sends the page for an address React handles', async () => {
+    const res = await request(app).get('/incidents/123');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<div id="root">');
+  });
+
+  it('still answers unknown API routes with JSON', async () => {
+    const res = await request(app).get('/api/nope');
+    expect(res.status).toBe(404);
+    expect(res.body.error.message).toBe('No route for GET /api/nope');
   });
 });
 
