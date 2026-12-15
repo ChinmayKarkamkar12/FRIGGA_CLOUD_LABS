@@ -423,29 +423,21 @@ td a {
   gap: 1.5rem;
 }
 
-.severity-rows {
-  display: grid;
-  gap: 0.25rem;
+.rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.severity-rows a {
+.rows li {
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--line);
-  color: inherit;
-  text-decoration: none;
 }
 
-.severity-rows li:last-child a {
+.rows li:last-child {
   border-bottom: 0;
-}
-
-.severity-rows a:hover strong {
-  text-decoration: underline;
 }
 
 .figure {
