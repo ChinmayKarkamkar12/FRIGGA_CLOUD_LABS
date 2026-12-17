@@ -195,15 +195,17 @@ npm start
 
 ## Screenshots
 
-<!-- TODO (author): save real screenshots in docs/screenshots/, then replace "To be added" with:
-| Dashboard | Incident list |
-|---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Incident list](docs/screenshots/incidents.png) |
+**Dashboard:** the headline takes the colour of the worst active severity.
 
-![Incident detail with its timeline](docs/screenshots/incident-detail.png)
--->
+![Dashboard with a red headline saying 1 critical incident is active, severity bars and average time to resolve](docs/screenshots/dashboard.png)
 
-_To be added._
+**Incident list:** search and filters, with severity and progress on each row.
+
+![Incident list with four incidents, their severity, status and owner](docs/screenshots/incidents.png)
+
+**Incident detail:** the progress line, the timeline and the next step, which asks for a root cause.
+
+![Incident detail showing progress at Investigating, the timeline and the root cause box](docs/screenshots/incident-detail.png)
 
 ## Testing and debugging
 
