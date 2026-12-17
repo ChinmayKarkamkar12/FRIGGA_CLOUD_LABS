@@ -39,8 +39,8 @@ export function Timeline({ incident, onChange }) {
     <section className="panel">
       <h2>Timeline</h2>
       <ol className="timeline">
-        {incident.timeline.map(({ id, message, by, at }) => (
-          <li key={id}>
+        {incident.timeline.map(({ id, type, message, by, at }) => (
+          <li key={id} className={`entry-${type}`}>
             <p className="prose">{message}</p>
             <small>
               {by?.name ?? 'Former user'}, <time dateTime={at}>{formatDate(at)}</time>

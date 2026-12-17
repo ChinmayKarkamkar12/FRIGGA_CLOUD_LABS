@@ -9,6 +9,8 @@ const emptyDashboard = reply(200, {
   meanTimeToResolveMs: null,
 });
 
+const noIncidents = reply(200, { incidents: [], total: 0, page: 1, pageCount: 1 });
+
 describe('logging in', () => {
   it('sends a logged-out visitor to login, then on to the page they wanted', async () => {
     const user = userEvent.setup();
@@ -71,6 +73,7 @@ it('returns to login after logging out', async () => {
   renderApp('/', {
     'GET /auth/me': reply(200, { user: member }),
     'GET /dashboard': emptyDashboard,
+    'GET /incidents?limit=5': noIncidents,
     'POST /auth/logout': reply(204),
   });
 
@@ -87,6 +90,7 @@ it('offers a retry when the server cannot be reached', async () => {
       return reply(200, { user: member });
     },
     'GET /dashboard': emptyDashboard,
+    'GET /incidents?limit=5': noIncidents,
   });
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');

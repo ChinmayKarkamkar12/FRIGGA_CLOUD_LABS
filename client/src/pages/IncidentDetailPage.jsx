@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/client.js';
 import { Severity, Status } from '../components/Badges.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
+import { ProgressLine } from '../components/ProgressLine.jsx';
 import { StatusActions } from '../components/StatusActions.jsx';
 import { Timeline } from '../components/Timeline.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -100,6 +101,7 @@ export function IncidentDetailPage() {
         </div>
       </div>
       <ErrorMessage error={removal.error} />
+      <ProgressLine status={incident.status} />
 
       <div className="detail">
         <div className="stack">

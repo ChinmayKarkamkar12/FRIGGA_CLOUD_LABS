@@ -35,7 +35,9 @@ not let an incident be resolved until someone has written down the root cause.
 - **Timeline:** every status change, edit and note is recorded with who and when.
 - **Search and filters:** by text, status, severity and owner, with paging. A
   filtered list has its own address, so it can be shared.
-- **Dashboard:** active incidents by severity, totals by status and average time to resolve.
+- **Dashboard:** a headline saying what needs attention most, active incidents by
+  severity, totals by status, average time to resolve and the latest incidents.
+- **Progress line:** each incident shows how far it has come, from Open to Closed.
 - **Validation and errors:** problems are shown beside the field they belong to, and
   pages offer a retry when loading fails.
 
@@ -210,7 +212,7 @@ npm test
 npm run lint
 ```
 
-There are 112 automated tests: 82 for the server and 30 for the client. They use a
+There are 120 automated tests: 82 for the server and 38 for the client. They use a
 temporary in-memory MongoDB and never touch your Atlas data. The first run downloads
 a MongoDB binary, so it needs an internet connection.
 

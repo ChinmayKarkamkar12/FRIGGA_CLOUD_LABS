@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { admin, member, renderApp, reply } from '../test/renderApp.jsx';
@@ -170,9 +170,16 @@ describe('incident detail', () => {
     await user.click(resolve);
     expect(calls.some((call) => call.key === 'POST /incidents/i1/status')).toBe(false);
 
+    const currentStep = () =>
+      within(screen.getByRole('list', { name: 'Progress' })).getByRole('listitem', {
+        current: 'step',
+      });
+    expect(currentStep()).toHaveTextContent('investigating');
+
     await user.type(screen.getByLabelText('Root cause'), 'Full disk');
     await user.click(resolve);
     expect(await screen.findByRole('heading', { name: 'Root cause' })).toBeInTheDocument();
+    expect(currentStep()).toHaveTextContent('resolved');
   });
 
   it('gives a member no way to close or delete', async () => {

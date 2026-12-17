@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Severity, Status } from '../components/Badges.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
 import { Field } from '../components/Field.jsx';
+import { IncidentTable } from '../components/IncidentTable.jsx';
 import { UserOptions, WordOptions } from '../components/Options.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useTitle } from '../hooks/useTitle.js';
-import { formatDate } from '../utils/format.js';
 import { SEVERITIES, STATUSES } from '../utils/incidentOptions.js';
 
 const FILTERS = ['search', 'status', 'severity', 'owner'];
@@ -46,43 +45,6 @@ function Filters({ params, users, onApply }) {
       </Field>
       <button className="button secondary">Apply</button>
     </form>
-  );
-}
-
-function IncidentTable({ incidents }) {
-  return (
-    <div className="panel table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Incident</th>
-            <th scope="col">Service</th>
-            <th scope="col">Severity</th>
-            <th scope="col">Status</th>
-            <th scope="col">Owner</th>
-            <th scope="col">Reported</th>
-          </tr>
-        </thead>
-        <tbody>
-          {incidents.map((incident) => (
-            <tr key={incident.id}>
-              <td>
-                <Link to={`/incidents/${incident.id}`}>{incident.title}</Link>
-              </td>
-              <td>{incident.service}</td>
-              <td>
-                <Severity value={incident.severity} />
-              </td>
-              <td>
-                <Status value={incident.status} />
-              </td>
-              <td>{incident.owner?.name ?? 'Unassigned'}</td>
-              <td>{formatDate(incident.createdAt)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 

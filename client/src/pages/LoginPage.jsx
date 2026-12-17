@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import { AuthLayout } from '../components/AuthLayout.jsx';
 import { ErrorMessage } from '../components/Feedback.jsx';
 import { Field } from '../components/Field.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -17,9 +18,10 @@ export function LoginPage() {
   }
 
   return (
-    <main className="auth">
-      <h1>Log in</h1>
-      <p className="muted">See what is broken, who is on it and what happened last.</p>
+    <AuthLayout
+      title="Log in"
+      intro="See what is broken, who is on it and what happened last."
+    >
       <form onSubmit={handleSubmit}>
         <ErrorMessage error={error} />
         <Field
@@ -48,6 +50,6 @@ export function LoginPage() {
           Create an account
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

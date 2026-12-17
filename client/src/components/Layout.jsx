@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSubmit } from '../hooks/useSubmit.js';
+import { Brand } from './Brand.jsx';
 import { ErrorMessage } from './Feedback.jsx';
 
 export function Layout() {
@@ -8,10 +9,10 @@ export function Layout() {
   const { submit, submitting, error } = useSubmit(logout);
 
   return (
-    <>
-      <header className="topbar">
-        <Link to="/" className="brand">
-          Incident Tracker
+    <div className="shell">
+      <header className="sidebar">
+        <Link to="/" className="home">
+          <Brand />
         </Link>
         <nav aria-label="Main">
           <NavLink to="/" end>
@@ -20,9 +21,10 @@ export function Layout() {
           <NavLink to="/incidents">Incidents</NavLink>
         </nav>
         <div className="account">
-          <span>
-            {user.name} <span className="role">{user.role}</span>
-          </span>
+          <p>
+            <strong>{user.name}</strong>
+            <span className="role">{user.role}</span>
+          </p>
           <button
             type="button"
             className="button quiet"
@@ -37,6 +39,6 @@ export function Layout() {
         <ErrorMessage error={error} />
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
