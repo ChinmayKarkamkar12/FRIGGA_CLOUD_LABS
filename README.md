@@ -21,8 +21,13 @@ every step.
 
 ## The problem
 
-Small teams often handle outages in a chat thread. Afterwards nobody can easily say
-who did what, whether the problem was really fixed, or why it happened.
+This idea comes from my own experience. While building and deploying college projects,
+my teammates and I kept running into issues, but we had no record of which problems had
+occurred, who was working on them or what had already been resolved.
+
+Other small teams face the same thing when they handle problems in a chat thread.
+Afterwards nobody can easily say who did what, whether it was really fixed, or why it
+happened.
 
 This app gives each incident one owner, one clear status and one timeline. It does
 not let an incident be resolved until someone has written down the root cause.
@@ -290,9 +295,9 @@ the code and tests task by task, and two of its review agents checked the result
 |:---:|---|---|---|
 | 1 | Planning | Asked about the open decisions and turned the brief into nine tasks | An agreed scope before coding began |
 | 2 | API and workflow rules | Wrote the models, endpoints, rules and their tests | Steps cannot be skipped, and roles are enforced by the server |
-| 3 | React frontend | Built the screens and tests for their error states | Every main workflow has a screen |
-| 4 | Debugging | Found that simultaneous edits could overwrite each other | Fixed, with tests that recreate the problem |
-| 5 | Security review | Found that unlimited notes could block an incident, and traced npm's critical alerts | A timeline limit, and 0 npm vulnerabilities after upgrading |
+| 3 | MongoDB setup | Gave setup steps and narrowed down connection errors | I fixed a database password problem, and the app connected |
+| 4 | React frontend and redesign | Built the screens, then redesigned them when I found the first version too plain | A clearer dashboard, and a progress line for every incident |
+| 5 | Debugging and security review | Found edits that could overwrite each other and notes that could block an incident | Both fixed, with tests that recreate the problems |
 
 What I independently verified for each task is recorded in the
 [Code0 activity log](docs/CODE0_LOG.md).
