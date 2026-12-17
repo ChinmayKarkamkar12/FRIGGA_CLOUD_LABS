@@ -24,7 +24,10 @@ approved the plan before any code was written.
 workflow rules, with tests for all 16 combinations of current and next status.
 
 **What I checked:** in the running app, I took the sample incident "Search results load
-slowly" from Open through to Closed, and saw the list and the dashboard totals change.
+slowly" from Open through to Closed, and saw the list and the dashboard totals change. I
+also tested that the rules do not depend on the frontend: logged in as the admin, I used
+the browser console to send a request moving an Open incident straight to Resolved. The
+server refused it with 409, "An incident cannot move from open to resolved".
 
 **Outcome:** steps cannot be skipped, resolving needs a root cause, and only an admin can
 close or delete an incident.
