@@ -60,8 +60,10 @@ editing the same incident could overwrite each other's changes, and that unlimit
 could stop an incident from ever being closed. They also traced npm's critical alerts to a
 package used only by the tests.
 
-**What I checked:** I have not repeated these two cases by hand. They are covered by
-automated tests that recreate each problem.
+**What I checked:** I opened the same incident's edit page in two windows, one as the
+admin and one as the member. I changed the title in one and the severity in the other,
+saved both, and both changes were kept. I did not test the limit on notes by hand; it is
+covered by an automated test.
 
 **Outcome:** the form sends only changed fields, the server refuses conflicting saves,
 notes and edits stop at 500 timeline entries, and npm reported 0 vulnerabilities after the
