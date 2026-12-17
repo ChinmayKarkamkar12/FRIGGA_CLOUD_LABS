@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">How an incident moves through the app</title>
+  <desc id="desc">An incident goes from Open to Investigating, Resolved and Closed. Any user can report and investigate it, a root cause is needed to resolve it, and only an admin can close it. Each step is added to the timeline.</desc>
+  <style>
+    text { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; text-anchor: middle; }
+    .heading { font-size: 20px; font-weight: 700; fill: #17232e; }
+    .box { fill: #ffffff; stroke: #8796a1; stroke-width: 1.5; }
+    .name { font-size: 20px; font-weight: 700; fill: #55636f; }
+    .rule { font-size: 14px; fill: #55636f; }
+    .box-on { fill: #0b6265; }
+    .name-on { font-size: 20px; font-weight: 700; fill: #ffffff; }
+    .rule-on { font-size: 14px; fill: #ffffff; }
+    .arrow { fill: none; stroke: #8796a1; stroke-width: 2; }
+    .line { stroke: #c3ccd2; stroke-width: 3; }
+    .dot { fill: #c3ccd2; }
+    .dot-on { fill: #0b6265; }
+    .entry { font-size: 14px; fill: #17232e; }
+    .label { font-size: 14px; font-weight: 700; fill: #55636f; }
+
+    /* One 12 second loop: each step lights up in turn and stays lit to the end. */
+    .s1, .s2, .s3, .s4, .token { animation-duration: 12s; animation-iteration-count: infinite; }
+    .s1 { animation-name: step1; }
+    .s2 { animation-name: step2; }
+    .s3 { animation-name: step3; }
+    .s4 { animation-name: step4; }
+    .token { animation-name: travel; animation-timing-function: ease-in-out; }
+    @keyframes step1 { 0% { opacity: 0 } 4%, 95% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes step2 { 0%, 25% { opacity: 0 } 29%, 95% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes step3 { 0%, 48% { opacity: 0 } 52%, 95% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes step4 { 0%, 71% { opacity: 0 } 75%, 95% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes travel {
+      0% { transform: translateX(0); opacity: 0 }
+      4%, 17% { transform: translateX(0); opacity: 1 }
+      27%, 40% { transform: translateX(235px) }
+      50%, 63% { transform: translateX(470px) }
+      73%, 95% { transform: translateX(705px); opacity: 1 }
+      100% { transform: translateX(705px); opacity: 0 }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .s1, .s2, .s3, .s4, .token { animation: none; }
+      .token { display: none; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8796a1"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="348" rx="10" fill="#f1f4f5" stroke="#d5dce1"/>
+  <text class="heading" x="480" y="42">From first report to root cause</text>
+
+  <rect class="box" x="30" y="72" width="195" height="88" rx="8"/>
+  <text class="name" x="127.5" y="110">Open</text>
+  <text class="rule" x="127.5" y="137">Any user reports it</text>
+  <rect class="box" x="265" y="72" width="195" height="88" rx="8"/>
+  <text class="name" x="362.5" y="110">Investigating</text>
+  <text class="rule" x="362.5" y="137">Any user starts work</text>
+  <rect class="box" x="500" y="72" width="195" height="88" rx="8"/>
+  <text class="name" x="597.5" y="110">Resolved</text>
+  <text class="rule" x="597.5" y="137">Root cause required</text>
+  <rect class="box" x="735" y="72" width="195" height="88" rx="8"/>
+  <text class="name" x="832.5" y="110">Closed</text>
+  <text class="rule" x="832.5" y="137">Admin only</text>
+
+  <path class="arrow" d="M229 116 H261" marker-end="url(#head)"/>
+  <path class="arrow" d="M464 116 H496" marker-end="url(#head)"/>
+  <path class="arrow" d="M699 116 H731" marker-end="url(#head)"/>
+
+  <g class="s1">
+    <rect class="box-on" x="30" y="72" width="195" height="88" rx="8"/>
+    <text class="name-on" x="127.5" y="110">Open</text>
+    <text class="rule-on" x="127.5" y="137">Any user reports it</text>
+  </g>
+  <g class="s2">
+    <rect class="box-on" x="265" y="72" width="195" height="88" rx="8"/>
+    <text class="name-on" x="362.5" y="110">Investigating</text>
+    <text class="rule-on" x="362.5" y="137">Any user starts work</text>
+  </g>
+  <g class="s3">
+    <rect class="box-on" x="500" y="72" width="195" height="88" rx="8"/>
+    <text class="name-on" x="597.5" y="110">Resolved</text>
+    <text class="rule-on" x="597.5" y="137">Root cause required</text>
+  </g>
+  <g class="s4">
+    <rect class="box-on" x="735" y="72" width="195" height="88" rx="8"/>
+    <text class="name-on" x="832.5" y="110">Closed</text>
+    <text class="rule-on" x="832.5" y="137">Admin only</text>
+  </g>
+
+  <text class="label" x="480" y="208">Every step is saved to the timeline</text>
+  <path class="line" d="M127.5 250 H832.5"/>
+  <circle class="dot" cx="127.5" cy="250" r="8"/>
+  <circle class="dot" cx="362.5" cy="250" r="8"/>
+  <circle class="dot" cx="597.5" cy="250" r="8"/>
+  <circle class="dot" cx="832.5" cy="250" r="8"/>
+
+  <g class="s1">
+    <circle class="dot-on" cx="127.5" cy="250" r="8"/>
+    <text class="entry" x="127.5" y="290">Mina reported</text>
+    <text class="entry" x="127.5" y="310">the incident</text>
+  </g>
+  <g class="s2">
+    <circle class="dot-on" cx="362.5" cy="250" r="8"/>
+    <text class="entry" x="362.5" y="290">Mina moved it</text>
+    <text class="entry" x="362.5" y="310">to investigating</text>
+  </g>
+  <g class="s3">
+    <circle class="dot-on" cx="597.5" cy="250" r="8"/>
+    <text class="entry" x="597.5" y="290">Mina moved it</text>
+    <text class="entry" x="597.5" y="310">to resolved</text>
+  </g>
+  <g class="s4">
+    <circle class="dot-on" cx="832.5" cy="250" r="8"/>
+    <text class="entry" x="832.5" y="290">Adil (admin) moved</text>
+    <text class="entry" x="832.5" y="310">it to closed</text>
+  </g>
+
+  <g class="token">
+    <circle cx="127.5" cy="250" r="14" fill="none" stroke="#0b6265" stroke-width="3"/>
+  </g>
+</svg>
